@@ -1,0 +1,22 @@
+{
+  "name": "modern-photo-gallery",
+  "version": "1.0.0",
+  "description": "A modern, stunning, and highly responsive nature photo gallery built with Vanilla JS, CSS Grid, and custom Lightbox.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "gallery",
+    "photo-gallery",
+    "vanilla-js",
+    "css-grid",
+    "lightbox"
+  ],
+  "author": "Antigravity",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
