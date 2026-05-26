@@ -2,8 +2,16 @@
    Photo Gallery Application Logic
    ========================================================================== */
 
+interface Photo {
+    id: number;
+    title: string;
+    category: string;
+    url: string;
+    alt: string;
+}
+
 // 1. Photo Database (Exactly 20 curated cinematic nature photos)
-const photos = [
+const photos: Photo[] = [
     // --- Landscapes (5 photos) ---
     {
         id: 1,
@@ -54,7 +62,7 @@ const photos = [
         title: "Turquoise Ocean Lagoon",
         category: "Water",
         url: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1200&q=85",
-        alt: "A crystal clear tropical lagoon with turquoise water next to a lush sandy cove."
+        alt: "A crystal clear tropical lagoon with turquoise water next to a luxurious sandy cove."
     },
     {
         id: 8,
@@ -154,31 +162,31 @@ const photos = [
 ];
 
 // 2. Global Application State
-let visiblePhotos = [...photos]; // Tracks the currently filtered list of photo objects
-let currentVisibleIndex = 0;    // Index of the active photo within visiblePhotos
+let visiblePhotos: Photo[] = [...photos]; // Tracks the currently filtered list of photo objects
+let currentVisibleIndex: number = 0;    // Index of the active photo within visiblePhotos
 
 // 3. DOM Elements
-const galleryGrid = document.getElementById("gallery-grid");
-const galleryCounter = document.getElementById("gallery-counter");
-const filterButtons = document.querySelectorAll(".filter-btn");
+const galleryGrid = document.getElementById("gallery-grid") as HTMLElement;
+const galleryCounter = document.getElementById("gallery-counter") as HTMLElement;
+const filterButtons = document.querySelectorAll(".filter-btn") as NodeListOf<HTMLButtonElement>;
 
 // Lightbox DOM Elements
-const lightbox = document.getElementById("lightbox");
-const lightboxOverlay = document.getElementById("lightbox-overlay");
-const lightboxImg = document.getElementById("lightbox-img");
-const lightboxLoader = document.getElementById("lightbox-loader");
-const lightboxCategory = document.getElementById("lightbox-category");
-const lightboxTitle = document.getElementById("lightbox-title");
+const lightbox = document.getElementById("lightbox") as HTMLElement;
+const lightboxOverlay = document.getElementById("lightbox-overlay") as HTMLElement;
+const lightboxImg = document.getElementById("lightbox-img") as HTMLImageElement;
+const lightboxLoader = document.getElementById("lightbox-loader") as HTMLElement;
+const lightboxCategory = document.getElementById("lightbox-category") as HTMLElement;
+const lightboxTitle = document.getElementById("lightbox-title") as HTMLElement;
 
-const btnClose = document.getElementById("lightbox-close");
-const btnPrev = document.getElementById("lightbox-prev");
-const btnNext = document.getElementById("lightbox-next");
+const btnClose = document.getElementById("lightbox-close") as HTMLButtonElement;
+const btnPrev = document.getElementById("lightbox-prev") as HTMLButtonElement;
+const btnNext = document.getElementById("lightbox-next") as HTMLButtonElement;
 
 // ==========================================================================
 // Gallery Initialization & Rendering
 // ==========================================================================
 
-function initGallery() {
+function initGallery(): void {
     // Generate Photo Cards
     photos.forEach((photo, globalIndex) => {
         const card = createPhotoCard(photo, globalIndex);
@@ -188,7 +196,7 @@ function initGallery() {
     // Setup Event Listeners for Filters
     filterButtons.forEach(btn => {
         btn.addEventListener("click", () => {
-            const selectedCategory = btn.getAttribute("data-category");
+            const selectedCategory = btn.getAttribute("data-category") || "all";
             
             // Toggle active styling
             filterButtons.forEach(b => b.classList.remove("active"));
@@ -210,10 +218,10 @@ function initGallery() {
 }
 
 // Helper to generate a single Card DOM Node
-function createPhotoCard(photo, globalIndex) {
+function createPhotoCard(photo: Photo, _globalIndex: number): HTMLDivElement {
     const card = document.createElement("div");
     card.className = "photo-card";
-    card.setAttribute("data-id", photo.id);
+    card.setAttribute("data-id", photo.id.toString());
     card.setAttribute("data-category", photo.category);
     card.setAttribute("tabindex", "0");
     card.setAttribute("role", "button");
@@ -228,10 +236,12 @@ function createPhotoCard(photo, globalIndex) {
     `;
 
     // Swap to a gorgeous SVG fallback if the image fails to load (offline or network block)
-    const img = card.querySelector("img");
-    img.addEventListener("error", () => {
-        img.src = getFallbackSvgUrl(photo.title);
-    });
+    const img = card.querySelector("img") as HTMLImageElement;
+    if (img) {
+        img.addEventListener("error", () => {
+            img.src = getFallbackSvgUrl(photo.title);
+        });
+    }
 
     // Click handler to open lightbox
     card.addEventListener("click", () => {
@@ -239,7 +249,7 @@ function createPhotoCard(photo, globalIndex) {
     });
 
     // Keyboard handler to make it fully focus-accessible
-    card.addEventListener("keydown", (e) => {
+    card.addEventListener("keydown", (e: KeyboardEvent) => {
         if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             openLightboxForPhoto(photo.id);
@@ -253,8 +263,8 @@ function createPhotoCard(photo, globalIndex) {
 // Gallery Filtering Logic
 // ==========================================================================
 
-function filterGallery(category) {
-    const cards = galleryGrid.querySelectorAll(".photo-card");
+function filterGallery(category: string): void {
+    const cards = galleryGrid.querySelectorAll(".photo-card") as NodeListOf<HTMLElement>;
 
     if (category === "all") {
         visiblePhotos = [...photos];
@@ -274,7 +284,7 @@ function filterGallery(category) {
     updateCounterStatus(category);
 }
 
-function updateCounterStatus(category) {
+function updateCounterStatus(category: string): void {
     const categoryName = category === "all" ? "nature" : category.toLowerCase();
     const count = visiblePhotos.length;
     galleryCounter.textContent = `Showing ${count} ${categoryName} photo${count === 1 ? "" : "s"}`;
@@ -284,7 +294,7 @@ function updateCounterStatus(category) {
 // Lightbox Interaction Controller
 // ==========================================================================
 
-function openLightboxForPhoto(photoId) {
+function openLightboxForPhoto(photoId: number): void {
     // Find the photo's index inside the CURRENTLY VISIBLE set
     const visibleIndex = visiblePhotos.findIndex(p => p.id === photoId);
     if (visibleIndex === -1) return;
@@ -303,7 +313,7 @@ function openLightboxForPhoto(photoId) {
     btnClose.focus();
 }
 
-function loadLightboxPhoto(photo) {
+function loadLightboxPhoto(photo: Photo): void {
     // Reset image and show loader
     lightboxImg.classList.remove("loaded");
     lightboxLoader.classList.remove("hidden");
@@ -327,7 +337,7 @@ function loadLightboxPhoto(photo) {
     };
 }
 
-function closeLightbox() {
+function closeLightbox(): void {
     lightbox.classList.remove("active");
     lightbox.setAttribute("aria-hidden", "true");
     document.body.classList.remove("lightbox-open");
@@ -335,13 +345,13 @@ function closeLightbox() {
     // Restore focus to the card that was active
     const activePhoto = visiblePhotos[currentVisibleIndex];
     if (activePhoto) {
-        const card = galleryGrid.querySelector(`[data-id="${activePhoto.id}"]`);
+        const card = galleryGrid.querySelector(`[data-id="${activePhoto.id}"]`) as HTMLElement;
         if (card) card.focus();
     }
 }
 
 // Manual Navigation with Infinite Loop logic (as strictly required)
-function showNext() {
+function showNext(): void {
     if (visiblePhotos.length === 0) return;
     
     // Loop around to first image if currently on the last image
@@ -349,7 +359,7 @@ function showNext() {
     loadLightboxPhoto(visiblePhotos[currentVisibleIndex]);
 }
 
-function showPrev() {
+function showPrev(): void {
     if (visiblePhotos.length === 0) return;
 
     // Loop around to last image if currently on the first image
@@ -358,7 +368,7 @@ function showPrev() {
 }
 
 // Keyboard Event Router (Arrow Keys, Escape)
-function handleKeyDown(e) {
+function handleKeyDown(e: KeyboardEvent): void {
     if (!lightbox.classList.contains("active")) return;
 
     switch (e.key) {
@@ -380,8 +390,9 @@ function handleKeyDown(e) {
 }
 
 // Accessibility Focus Trap inside Lightbox Dialog
-function handleAccessibilityTab(e) {
-    const focusableElements = lightbox.querySelectorAll('button, [tabindex="0"]');
+function handleAccessibilityTab(e: KeyboardEvent): void {
+    const focusableElements = lightbox.querySelectorAll('button, [tabindex="0"]') as NodeListOf<HTMLElement>;
+    if (focusableElements.length === 0) return;
     const firstElement = focusableElements[0];
     const lastElement = focusableElements[focusableElements.length - 1];
 
@@ -407,7 +418,7 @@ document.addEventListener("DOMContentLoaded", initGallery);
 // SVG Placeholder Generators for Offline & Error Handling
 // ==========================================================================
 
-function getFallbackSvgUrl(title) {
+function getFallbackSvgUrl(title: string): string {
     const svgString = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" fill="none">
   <rect width="100%" height="100%" fill="#121915"/>
   <circle cx="200" cy="185" r="65" fill="#2e7d32" opacity="0.12"/>
@@ -422,7 +433,7 @@ function getFallbackSvgUrl(title) {
     return `data:image/svg+xml;base64,${base64Svg}`;
 }
 
-function getLightboxFallbackSvgUrl(title, category) {
+function getLightboxFallbackSvgUrl(title: string, category: string): string {
     const svgString = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
   <rect width="100%" height="100%" fill="#0a0f0d"/>
   <circle cx="400" cy="190" r="85" fill="#2e7d32" opacity="0.12"/>
